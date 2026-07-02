@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lexicon</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Dark Mode Palette */
+  --bg:#000000;       /* Pure black screens */
+  --text-main:#FFFFFF;/* White main text */
+  --text-muted:#A0A0A0;/* Light grey for secondary text */
+  --card-bg:#141414;  /* Very dark grey for cards */
+  --header-bg:#0A0A0A;/* Slightly lighter black for headers */
+  --border:#2A2A2A;   /* Dark borders */
+  
+  --gold:#F7C873;
+  --green:#7EC8A4;
+  --shadow:0 4px 24px rgba(0,0,0,0.6);
+  
+  /* Level Colors (slightly brightened for dark backgrounds) */
+  --l1:#7BB088;--l2:#6BA0B9;--l3:#B68C62;--l4:#8B7FB0;--l5:#D98B5B;
+  --l6:#4D8A7A;--l7:#8A4D6C;--l8:#5D7FB8;--l9:#9A5D4D;--l10:#666666;
+}
+body{background:var(--bg);font-family:Georgia,serif;color:var(--text-main);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ── UTILS ── */
+.hidden{display:none!important}
+
+/* ── HEADER ── */
+.hdr{background:var(--header-bg);padding:18px 16px 14px;position:sticky;top:0;z-index:99;border-bottom:1px solid var(--border)}
+.hdr-title{color:#FFF;font-size:24px;font-weight:bold}
+.hdr-sub{color:var(--text-muted);font-family:sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-top:3px}
+.lhdr{background:var(--header-bg);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:99;border-bottom:1px solid var(--border)}
+.back-btn{background:none;border:none;color:var(--text-muted);cursor:pointer;font-family:sans-serif;font-size:13px;padding:4px 0;white-space:nowrap}
+.back-btn:hover{color:#FFF}
+.lhdr-title{color:#FFF;font-size:14px;font-weight:bold;text-align:center;flex:1}
+.stats{display:flex;gap:14px;flex-shrink:0}
+.stat{text-align:center}
+.stat-n{font-family:sans-serif;font-size:16px;font-weight:bold}
+.stat-l{color:var(--text-muted);font-family:sans-serif;font-size:9px;text-transform:uppercase}
+.s-streak{color:var(--gold)}.s-best{color:var(--green)}
+
+/* ── CONTENT ── */
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px}
+
+/* ── HOME ── */
+.quick{background:var(--card-bg);border-radius:14px;padding:20px;margin-bottom:20px;border:1px solid var(--border)}
+.q-eye{color:var(--gold);font-family:sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.q-ttl{color:#FFF;font-size:18px;font-weight:bold;margin-bottom:12px}
+.row{display:flex;gap:8px}
+.btn-flash-dk{flex:1;padding:11px;border:2px solid #444;border-radius:9px;background:transparent;color:#FFF;cursor:pointer;font-family:sans-serif;font-size:13px;font-weight:600}
+.btn-flash-dk:hover{border-color:#888}
+.btn-quiz-gd{flex:1;padding:11px;border:none;border-radius:9px;background:var(--gold);color:#000;cursor:pointer;font-family:sans-serif;font-size:13px;font-weight:700}
+.btn-quiz-gd:hover{background:#e8b85f}
+.sec-lbl{font-family:sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px}
+.lvl-card{background:var(--card-bg);border-radius:12px;padding:14px 16px;margin-bottom:8px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.lvl-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.lvl-eye{font-family:sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.lvl-name{font-size:15px;font-weight:bold;margin-top:1px;color:#FFF}
+.lvl-cnt{font-family:sans-serif;font-size:12px;color:var(--text-muted)}
+.btn-fl{flex:1;padding:8px;border-radius:8px;cursor:pointer;font-family:sans-serif;font-size:12px;font-weight:600;border:2px solid;background:transparent}
+.btn-qz{flex:1;padding:8px;border-radius:8px;cursor:pointer;font-family:sans-serif;font-size:12px;font-weight:700;border:none;color:#FFF}
+
+/* ── MODE TOGGLE ── */
+.mtog{display:flex;background:#1A1A1A;border-radius:8px;padding:3px;margin-bottom:14px;gap:3px;border:1px solid var(--border)}
+.mbtn{flex:1;padding:9px;border:none;border-radius:6px;cursor:pointer;font-family:sans-serif;font-size:13px;font-weight:600;transition:all .2s;background:transparent;color:var(--text-muted)}
+.mbtn.on{background:#FFF;color:#000}
+
+/* ── PROGRESS ── */
+.prog{margin-bottom:14px}
+.prog-meta{display:flex;justify-content:space-between;font-family:sans-serif;font-size:11px;color:var(--text-muted);margin-bottom:5px}
+.prog-score{font-weight:600}
+.prog-track{height:3px;background:#333;border-radius:2px}
+.prog-fill{height:100%;border-radius:2px;transition:width .3s ease}
+
+/* ── FLASHCARD ── */
+.scene{perspective:1000px;margin-bottom:10px;cursor:pointer}
+.inner{position:relative;width:100%;min-height:220px;transform-style:preserve-3d;transition:transform .45s ease;border-radius:16px}
+.inner.flipped{transform:rotateY(180deg)}
+.face{position:absolute;width:100%;min-height:220px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;background:var(--card-bg);box-shadow:var(--shadow);padding:24px 22px;overflow:hidden;border:1px solid var(--border)}
+.face.back{transform:rotateY(180deg)}
+.face-top-bar{height:5px;border-radius:16px 16px 0 0;position:absolute;top:0;left:0;right:0}
+.badge{position:absolute;top:12px;right:14px;border-radius:10px;padding:2px 9px;font-family:sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px}
+.front-body{text-align:center;padding-top:24px}
+.card-word{font-size:36px;font-weight:bold;margin-bottom:8px;letter-spacing:-.5px;color:#FFF}
+.card-pron{color:var(--text-muted);font-family:sans-serif;font-size:13px;margin-bottom:6px}
+.card-pos{display:inline-block;color:var(--text-muted);font-style:italic;font-family:sans-serif;font-size:11px;background:#222;padding:3px 10px;border-radius:10px;margin-top:4px}
+.tap-hint{margin-top:28px;color:#555;font-family:sans-serif;font-size:11px;letter-spacing:1px}
+.back-word{font-size:20px;font-weight:bold;margin-bottom:10px;color:#FFF}
+.back-def{font-size:15px;line-height:1.65;color:#DDD;margin-bottom:16px}
+.back-ex{padding-left:12px;color:#BBB;font-style:italic;font-size:13px;line-height:1.6;border-left:3px solid #444}
+
+/* ── ETYMOLOGY ── */
+.etym-btn{width:100%;margin-top:8px;padding:10px;border-radius:10px;cursor:pointer;font-family:sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border:2px solid;background:transparent}
+.etym-panel{border-radius:10px;padding:14px 16px;margin-top:4px;border:2px solid}
+.etym-eye{font-family:sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.etym-txt{font-family:sans-serif;font-size:13px;line-height:1.7;color:#CCC}
+
+/* ── CARD NAV ── */
+.cnav{display:flex;gap:10px;margin-top:10px}
+.btn-prev{flex:1;padding:12px;border:2px solid #333;border-radius:10px;background:transparent;font-family:sans-serif;font-size:14px;font-weight:600;cursor:pointer;color:#CCC}
+.btn-prev:disabled{color:#555;cursor:not-allowed;border-color:#222}
+.btn-prev:not(:disabled):hover{border-color:#666}
+.btn-next{flex:2;padding:12px;border:none;border-radius:10px;background:#FFF;color:#000;font-family:sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+.btn-next:hover{background:#DDD}
+
+/* ── QUIZ ── */
+.qprompt{background:var(--card-bg);border-radius:16px;padding:24px 20px;box-shadow:var(--shadow);margin-bottom:12px;border:1px solid var(--border)}
+.qprompt-top{height:5px;border-radius:16px 16px 0 0;position:absolute;top:0;left:0;right:0}
+.qprompt{position:relative;overflow:hidden}
+.q-lbl{font-family:sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}
+.q-def{font-size:16px;line-height:1.65;font-style:italic;color:#EEE}
+.qopts{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.qopt{padding:13px 16px;border-radius:10px;cursor:pointer;font-family:Georgia,serif;font-size:15px;font-weight:bold;text-align:left;display:flex;align-items:center;gap:10px;border:2px solid #333;background:var(--card-bg);color:#FFF;transition:border-color .15s}
+.qopt:hover:not(.answered){border-color:#666}
+.qopt.correct{background:#143322;border-color:#4A7C59;color:#88C59B}
+.qopt.wrong{background:#331614;border-color:#E07A5F;color:#F2A896}
+.qopt.answered{cursor:default}
+.qletter{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#222;color:#AAA;font-family:sans-serif;font-size:10px;font-weight:700;flex-shrink:0}
+.qfb{border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.qfb.correct{background:#143322;color:#88C59B}
+.qfb.wrong{background:#331614;color:#F2A896}
+.qfb-lbl{font-family:sans-serif;font-size:13px;font-weight:700}
+.qfb-ex{font-style:italic;color:#BBB;margin-top:5px;font-size:12px;line-height:1.5}
+.qetym{border-radius:10px;padding:12px 14px;margin-bottom:10px;border:2px solid}
+.qetym-lbl{font-family:sans-serif;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.qetym-txt{font-family:sans-serif;font-size:12px;line-height:1.65;color:#CCC}
+.btn-nw{width:100%;padding:13px;border:none;border-radius:10px;background:#FFF;color:#000;font-family:sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+.btn-nw:hover{background:#DDD}
+
+/* ── SCORE ── */
+.score-card{background:var(--card-bg);border-radius:16px;padding:40px 24px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--border)}
+.sc-emoji{font-size:48px;margin-bottom:12px}
+.sc-num{font-size:26px;font-weight:bold;margin-bottom:6px;color:#FFF}
+.sc-msg{color:var(--text-muted);font-family:sans-serif;font-size:14px;margin-bottom:20px}
+.sc-streak{font-family:sans-serif;font-size:13px;margin-bottom:16px}
+.sc-btns{display:flex;gap:10px}
+.btn-again{flex:1;padding:12px;background:#FFF;color:#000;border:none;border-radius:8px;cursor:pointer;font-family:sans-serif;font-size:14px;font-weight:600}
+.btn-again:hover{background:#DDD}
+.btn-home{flex:1;padding:12px;background:transparent;color:#CCC;border:2px solid #444;border-radius:8px;cursor:pointer;font-family:sans-serif;font-size:14px;font-weight:600}
+.btn-home:hover{border-color:#888}
+</style>
+</head>
+<body>
+
+<!-- ══════════ HOME ══════════ -->
+<div id="s-home">
+  <div class="hdr">
+    <div class="hdr-title">Lexicon</div>
+    <div class="hdr-sub" id="hdr-count">— Words · 10 Levels · Etymology</div>
+  </div>
+  <div class="wrap">
+    <div class="quick">
+      <div class="q-eye">Quick Start</div>
+      <div class="q-ttl">All Words</div>
+      <div class="row">
+        <button class="btn-flash-dk" onclick="start('All','browse')">📖 Flashcards</button>
+        <button class="btn-quiz-gd"  onclick="start('All','quiz')">⚡ Quiz</button>
+      </div>
+    </div>
+    <div class="sec-lbl">Choose a Level</div>
+    <div id="lvl-list"></div>
+  </div>
+</div>
+
+<!-- ══════════ LEARN ══════════ -->
+<div id="s-learn" class="hidden">
+  <div class="lhdr">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div class="lhdr-title" id="l-title"></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-n s-streak" id="st-streak">0</div><div class="stat-l">Streak</div></div>
+      <div class="stat"><div class="stat-n s-best"   id="st-best">0</div><div class="stat-l">Best</div></div>
+    </div>
+  </div>
+  <div class="wrap">
+
+    <!-- mode toggle -->
+    <div class="mtog">
+      <button class="mbtn" id="mb-browse" onclick="switchMode('browse')">📖 Flashcards</button>
+      <button class="mbtn" id="mb-quiz"   onclick="switchMode('quiz')">⚡ Quiz</button>
+    </div>
+
+    <!-- progress -->
+    <div class="prog" id="prog">
+      <div class="prog-meta">
+        <span id="prog-lbl">1 / 1</span>
+        <span class="prog-score hidden" id="prog-score"></span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+
+    <!-- score screen -->
+    <div class="score-card hidden" id="score-screen">
+      <div class="sc-emoji" id="sc-emoji"></div>
+      <div class="sc-num"   id="sc-num"></div>
+      <div class="sc-msg"   id="sc-msg"></div>
+      <div class="sc-streak hidden" id="sc-streak"></div>
+      <div class="sc-btns">
+        <button class="btn-again" onclick="reset()">Go Again</button>
+        <button class="btn-home"  onclick="goHome()">Home</button>
+      </div>
+    </div>
+
+    <!-- flashcard area -->
+    <div id="fc-area" class="hidden">
+      <div class="scene" onclick="flip()">
+        <div class="inner" id="card-inner">
+          <!-- front -->
+          <div class="face front" id="fc-front">
+            <div class="face-top-bar" id="fc-front-bar"></div>
+            <div class="badge" id="fc-badge"></div>
+            <div class="front-body">
+              <div class="card-word" id="fc-word"></div>
+              <div class="card-pron" id="fc-pron"></div>
+              <div class="card-pos"  id="fc-pos"></div>
+              <div class="tap-hint">TAP TO REVEAL</div>
+            </div>
+          </div>
+          <!-- back -->
+          <div class="face back" id="fc-back">
+            <div class="face-top-bar" id="fc-back-bar"></div>
+            <div class="badge" id="fc-badge2"></div>
+            <div class="back-word" id="fc-bword"></div>
+            <div class="back-def"  id="fc-def"></div>
+            <div class="back-ex"   id="fc-ex"></div>
+          </div>
+        </div>
+      </div>
+      <!-- etymology -->
+      <div id="etym-wrap" class="hidden">
+        <button class="etym-btn" id="etym-btn" onclick="toggleEtym()"></button>
+        <div class="etym-panel hidden" id="etym-panel">
+          <div class="etym-eye" id="etym-eye">Etymology &amp; Root Pattern</div>
+          <div class="etym-txt" id="etym-txt"></div>
+        </div>
+      </div>
+      <!-- nav -->
+      <div class="cnav">
+        <button class="btn-prev" id="btn-prev" onclick="prev()">← Prev</button>
+        <button class="btn-next" id="btn-next" onclick="next()">Next →</button>
+      </div>
+    </div>
+
+    <!-- quiz area -->
+    <div id="qz-area" class="hidden">
+      <div class="qprompt" id="qprompt">
+        <div class="qprompt-top" id="qprompt-bar"></div>
+        <div class="q-lbl">Which word matches this definition?</div>
+        <div class="q-def" id="q-def"></div>
+      </div>
+      <div class="qopts" id="qopts"></div>
+      <div id="qresult" class="hidden">
+        <div class="qfb" id="qfb">
+          <div class="qfb-lbl" id="qfb-lbl"></div>
+          <div class="qfb-ex"  id="qfb-ex"></div>
+        </div>
+        <div class="qetym" id="qetym">
+          <div class="qetym-lbl" id="qetym-lbl">🌱 Etymology</div>
+          <div class="qetym-txt" id="qetym-txt"></div>
+        </div>
+        <button class="btn-nw" id="btn-nw" onclick="next()">Next Word →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  WORD BANK — add your words here following this pattern
+//  Required fields: level (1–10), word, pronunciation,
+//  partOfSpeech, definition, etymology, synonyms
+// ═══════════════════════════════════════════════════════
+const WORDS = [
+  { level: 1, word: "Anankastic", pronunciation: "/ˌæn.æŋˈkæs.tɪk/", partOfSpeech: "Adjective", category: "Logic", definition: "Relating to logical necessity; pertaining to propositions that must obtain in all possible worlds.", etymology: "Greek anankastikos (compelling), from ananke (necessity).", synonyms: "Necessitating, deterministic, apodictic." },
+  { level: 1, word: "Hylomorphism", pronunciation: "/haɪˈlɒm.əˌfɔːr.mɪz.əm/", partOfSpeech: "Noun", category: "Metaphysics", definition: "The theory that every physical entity is a fundamental compound of matter (hyle) and form (morphe).", etymology: "Greek hylē (matter) + morphē (form).", synonyms: "Substance theory, matter-form composition." },
+  { level: 1, word: "Ontic", pronunciation: "/ˈɒn.tɪk/", partOfSpeech: "Adjective", category: "Philosophy", definition: "Relating to real, factual existence and empirical properties of entities, distinguished from the ontological study of Being.", etymology: "Greek ontos (being), popularized by Heidegger.", synonyms: "Factual, existential, empirical." },
+  { level: 1, word: "Perlocutionary", pronunciation: "/ˌpɜːr.ləˈkjuː.ʃəˌnɛr.i/", partOfSpeech: "Adjective", category: "Linguistics", definition: "Pertaining to the psychological or behavioral effect produced on a listener by a speech act.", etymology: "Latin per- (through) + locutio (speaking); coined by J.L. Austin.", synonyms: "Rhetorical effect, communicative outcome." },
+  { level: 1, word: "Metadiegetic", pronunciation: "/ˌmɛt.ə.daɪ.əˈdʒɛd.ɪk/", partOfSpeech: "Adjective", category: "Literary Theory", definition: "Pertaining to a secondary, embedded narrative level situated entirely within the primary narrative world.", etymology: "Greek meta- (beyond) + diegesis (narrative); coined by Gérard Genette.", synonyms: "Hypodiegetic, embedded narrative." },
+  { level: 1, word: "Aretaic", pronunciation: "/ˌær.əˈteɪ.ɪk/", partOfSpeech: "Adjective", category: "Ethics", definition: "Relating to moral excellence or virtue, particularly within virtue ethics rather than rule-based frameworks.", etymology: "Greek aretē (excellence, moral virtue).", synonyms: "Virtuous, character-based, eudaimonic." },
+  { level: 1, word: "Consociationalism", pronunciation: "/kənˌsoʊ.ʃiˈeɪ.ʃən.əˌlɪz.əm/", partOfSpeech: "Noun", category: "Political Science", definition: "A model of power-sharing democracy for deeply divided societies, using grand coalitions and mutual vetoes.", etymology: "Latin consociare (to unite); coined by Arend Lijphart.", synonyms: "Power-sharing democracy, elite accommodation." },
+  { level: 1, word: "Nomocratic", pronunciation: "/ˌnɒm.əˈkræt.ɪk/", partOfSpeech: "Adjective", category: "Political Philosophy", definition: "Pertaining to governance bound strictly by universal, procedural legal rules, rather than substantive collective goals.", etymology: "Greek nomos (law) + kratos (power).", synonyms: "Rule-bound, procedural, non-teleological." },
+  { level: 1, word: "Diffeomorphism", pronunciation: "/ˌdɪf.i.oʊˈmɔːr.fɪz.əm/", partOfSpeech: "Noun", category: "Mathematics", definition: "An invertible, bijective mapping between differentiable manifolds where both the function and inverse are smooth.", etymology: "Latin differentia + Greek morphē.", synonyms: "Smooth isomorphism, differentiable equivalence." },
+  { level: 1, word: "Ergodicity", pronunciation: "/ˌɜːr.ɡoʊˈdɪs.ɪ.ti/", partOfSpeech: "Noun", category: "Physics", definition: "The property where the time average of a single trajectory equals the ensemble average over all possible states.", etymology: "Greek ergon (work) + hodos (path); coined by Boltzmann.", synonyms: "Statistical equilibrium, time-ensemble equivalence." },
+  { level: 2, word: "Allostasis", pronunciation: "/əˈlɒs.tə.sɪs/", partOfSpeech: "Noun", category: "Biology", definition: "Achieving internal stability through active, predictive physiological change in response to fluctuating stressors.", etymology: "Greek allos (other) + stasis (stability); coined by Sterling & Eyer.", synonyms: "Adaptive stability, predictive regulation." },
+  { level: 2, word: "Pleiotropy", pronunciation: "/ˈplaɪ.ɒt.rə.pi/", partOfSpeech: "Noun", category: "Genetics", definition: "The phenomenon where a single gene influences two or more seemingly unrelated phenotypic traits.", etymology: "Greek pleion (more) + tropos (way); coined by Ludwig Plate.", synonyms: "Multi-trait genetic effect, systemic genetic influence." },
+  { level: 2, word: "Epistasis", pronunciation: "/ɪˈpɪs.tə.sɪs/", partOfSpeech: "Noun", category: "Genetics", definition: "Gene interaction where the phenotypic expression of one gene is masked or overridden by another at a different locus.", etymology: "Greek epistasis (stopping, checking); coined by William Bateson.", synonyms: "Gene-gene interaction, genetic suppression." },
+  { level: 2, word: "Synteny", pronunciation: "/ˈsɪn.tə.ni/", partOfSpeech: "Noun", category: "Genetics", definition: "Conserved physical co-localization and linear ordering of genes on chromosomes across different species.", etymology: "Greek syn (together) + tainia (ribbon); coined by John Renwick.", synonyms: "Conserved gene order, chromosomal colinearity." },
+  { level: 2, word: "Endophenotype", pronunciation: "/ˌɛn.doʊˈfɛn.əˌtaɪp/", partOfSpeech: "Noun", category: "Genetics", definition: "A heritable, intermediate biomarker genetically closer to a disease's etiology than overt clinical symptoms.", etymology: "Greek endo- (within) + phaino (to show); coined by Gottesman & Shields.", synonyms: "Intermediate phenotype, biological vulnerability marker." },
+  { level: 2, word: "Epoché", pronunciation: "/ɛˈpɒk.i/", partOfSpeech: "Noun", category: "Philosophy", definition: "The phenomenological method of suspending judgment regarding the external world's existence to study conscious experience.", etymology: "Greek epochē (suspension of judgment); adopted by Husserl.", synonyms: "Phenomenological reduction, transcendental bracketing." },
+  { level: 2, word: "Kenosis", pronunciation: "/kɪˈnoʊ.sɪs/", partOfSpeech: "Noun", category: "Theology", definition: "The theological self-emptying of one's ego or divine prerogatives to become entirely receptive or incarnate.", etymology: "Greek kenōsis (an emptying), from kenos (empty).", synonyms: "Self-abnegation, volitional surrender." },
+  { level: 2, word: "Soteriological", pronunciation: "/səˌtɪr.i.əˈlɒdʒ.ɪ.kəl/", partOfSpeech: "Adjective", category: "Theology", definition: "Pertaining to the study of salvation, redemption, and liberation from suffering in theology and philosophy.", etymology: "Greek sōtēria (salvation) + logos (study).", synonyms: "Redemptive, salvific, liberative." },
+  { level: 2, word: "Apophatic", pronunciation: "/ˌæp.əˈfæt.ɪk/", partOfSpeech: "Adjective", category: "Theology", definition: "Describing the divine or ultimate reality strictly through systematic negation, asserting only what it is not.", etymology: "Greek apophasis (denial), from apo- (away) + phanai (to speak).", synonyms: "Negative theology, via negativa." },
+  { level: 2, word: "Enantiodromia", pronunciation: "/ɪˌnæn.ti.oʊˈdroʊ.mi.ə/", partOfSpeech: "Noun", category: "Psychology", definition: "The principle where an extreme conscious position inevitably transforms into its exact opposite over time.", etymology: "Greek enantios (opposite) + dromos (running); coined by Carl Jung.", synonyms: "Polar reversal, psychic compensation." },
+  { level: 3, word: "Doxastic", pronunciation: "/dɒkˈsæs.tɪk/", partOfSpeech: "Adjective", category: "Epistemology", definition: "Pertaining to belief, the structure of belief systems, or the mental state of holding a proposition to be true.", etymology: "Greek doxa (opinion, belief).", synonyms: "Belief-related, credal." },
+  { level: 3, word: "Veridical", pronunciation: "/vəˈrɪd.ɪ.kəl/", partOfSpeech: "Adjective", category: "Philosophy", definition: "Corresponding precisely to objective reality; factually accurate in perception or representation.", etymology: "Latin veridicus, from verus (true) + dicere (to say).", synonyms: "Truth-conducive, reality-tracking." },
+  { level: 3, word: "Tropes", pronunciation: "/troʊps/", partOfSpeech: "Noun", category: "Metaphysics", definition: "Abstract, particularized property-instances that serve as the fundamental building blocks of reality in trope theory.", etymology: "Greek tropos (a turn, manner); repurposed in analytic metaphysics.", synonyms: "Property instances, abstract particulars." },
+  { level: 3, word: "Grounding", pronunciation: "/ˈɡraʊn.dɪŋ/", partOfSpeech: "Noun", category: "Metaphysics", definition: "A non-causal, asymmetric metaphysical dependence where one set of facts holds in virtue of another, more fundamental set.", etymology: "Philosophical term of art, prominent since Kit Fine (2001).", synonyms: "Metaphysical dependence, ontological priority." },
+  { level: 3, word: "Substructural", pronunciation: "/ˌsʌbˈstrʌk.tʃər.əl/", partOfSpeech: "Adjective", category: "Logic", definition: "Describing logical systems that reject standard structural rules (like weakening or contraction) to model resource-sensitive reasoning.", etymology: "'Sub-' + 'structural rules' in proof theory.", synonyms: "Resource-conscious, non-classical." },
+  { level: 3, word: "Hyperintensionality", pronunciation: "/ˌhaɪ.pər.ɪn.tɛnˈʃən.æl.ɪ.ti/", partOfSpeech: "Noun", category: "Semantics", definition: "Semantic granularity where expressions with identical truth-conditions across all worlds are still meaningfully distinct.", etymology: "'Hyper-' + 'intensionality'; developed in late 20th-century philosophy.", synonyms: "Ultra-fine-grained meaning, cognitive non-equivalence." },
+  { level: 3, word: "Enchronic", pronunciation: "/ɛnˈkrɒn.ɪk/", partOfSpeech: "Adjective", category: "Linguistics", definition: "Pertaining to the micro-temporal, moment-by-moment sequential organization of social interaction in conversation.", etymology: "Greek en (in) + chronos (time); coined by Nick Enfield.", synonyms: "Interactionally timed, conversational micro-sequence." },
+  { level: 3, word: "Deixis", pronunciation: "/ˈdaɪk.sɪs/", partOfSpeech: "Noun", category: "Linguistics", definition: "The linguistic phenomenon where the meaning of words ('I', 'here', 'now') depends entirely on the context of utterance.", etymology: "Greek deiktikos (pointing out).", synonyms: "Context-dependence, indexicality." },
+  { level: 3, word: "Agonism", pronunciation: "/ˈæɡ.ə.nɪz.əm/", partOfSpeech: "Noun", category: "Political Theory", definition: "A political theory viewing conflict and irreducible pluralism, rather than consensus, as the engine of democratic life.", etymology: "Greek agōn (contest, struggle).", synonyms: "Contestatory democracy, adversarial pluralism." },
+  { level: 3, word: "Jus cogens", pronunciation: "/dʒʌs ˈkoʊ.dʒɛnz/", partOfSpeech: "Noun", category: "Law", definition: "Peremptory norms of international law universally binding on all states, admitting no derogation (e.g., prohibitions on genocide).", etymology: "Latin for 'compelling law.'", synonyms: "Peremptory norms, overriding legal principles." },
+  { level: 4, word: "Ex ante / Ex post", pronunciation: "/ɛks ˈæn.ti/ / /ɛks ˈpoʊst/", partOfSpeech: "Adverbial phrases", category: "Economics", definition: "Ex ante: before the event, based on expectations. Ex post: after the event, based on realized outcomes.", etymology: "Latin ('from before,' 'from after').", synonyms: "Prospectively/retrospectively." },
+  { level: 4, word: "Pareto efficiency", pronunciation: "/pəˈriː.toʊ ɪˈfɪʃ.ən.si/", partOfSpeech: "Noun", category: "Economics", definition: "An allocation of resources where no individual can be made better off without making at least one other worse off.", etymology: "Named after economist Vilfredo Pareto.", synonyms: "Pareto optimality, allocative efficiency." },
+  { level: 4, word: "Bounded rationality", pronunciation: "/ˈbaʊn.dɪd ˌræ.ʃəˈnæl.ɪ.ti/", partOfSpeech: "Noun", category: "Economics", definition: "The principle that human decision-making is constrained by limited information and cognitive power, leading to satisficing.", etymology: "Coined by Herbert Simon (1957).", synonyms: "Cognitive limitation, ecological rationality." },
+  { level: 4, word: "Alignment problem", pronunciation: "/əˈlaɪn.mənt ˈprɒb.ləm/", partOfSpeech: "Noun", category: "AI/Ethics", definition: "The challenge of ensuring advanced AI systems robustly pursue goals aligned with complex human values and intentions.", etymology: "Emerged in AI safety literature (2010s).", synonyms: "Value alignment, control problem." },
+  { level: 4, word: "Canalization", pronunciation: "/ˌkæn.əl.aɪˈzeɪ.ʃən/", partOfSpeech: "Noun", category: "Biology", definition: "The evolutionary buffering of developmental pathways against perturbations, leading to consistent phenotypic outcomes.", etymology: "Coined by C.H. Waddington (1942).", synonyms: "Developmental robustness, phenotypic stability." },
+  { level: 4, word: "Autocatalysis", pronunciation: "/ˌɔː.toʊ.kəˈtæl.ə.sɪs/", partOfSpeech: "Noun", category: "Chemistry", definition: "A process where products of a reaction act as catalysts for the same reaction, enabling self-amplification.", etymology: "Greek auto- (self) + katalysis (loosening).", synonyms: "Self-catalysis, positive feedback loop." },
+  { level: 4, word: "Historicism", pronunciation: "/hɪˈstɒr.ɪ.sɪz.əm/", partOfSpeech: "Noun", category: "Philosophy", definition: "The doctrine that ideas and values can only be understood within their specific historical context, rejecting universal truths.", etymology: "German Historismus (19th century).", synonyms: "Contextualism, historical particularism." },
+  { level: 4, word: "Teleonomy", pronunciation: "/ˌtɛl.i.ˈɒn.ə.mi/", partOfSpeech: "Noun", category: "Biology", definition: "The appearance of purpose in biological systems that arises from natural selection, not conscious design.", etymology: "Greek telos (end) + nomos (law); coined by Colin Pittendrigh.", synonyms: "Apparent purposiveness, evolved functionality." },
+  { level: 4, word: "Theodicy", pronunciation: "/ˈθiː.ɒd.ɪ.si/", partOfSpeech: "Noun", category: "Theology", definition: "A systematic attempt to reconcile the existence of evil with the belief in an omnipotent, benevolent deity.", etymology: "Greek theos (god) + dikē (justice); coined by Leibniz.", synonyms: "Divine justice defense, theological vindication." },
+  { level: 4, word: "Apokatastasis", pronunciation: "/əˌpɒk.əˈtæs.tə.sɪs/", partOfSpeech: "Noun", category: "Theology", definition: "The eschatological doctrine that all beings, including Satan, will ultimately be restored to harmony with God.", etymology: "Greek for 'restoration.'", synonyms: "Universal reconciliation, cosmic salvation." },
+  { level: 5, word: "Haecceity", pronunciation: "/hɛkˈseɪ.ɪ.ti/", partOfSpeech: "Noun", category: "Metaphysics", definition: "The irreducible 'thisness' of an entity that distinguishes it from qualitatively identical entities.", etymology: "Latin haec ('this'); coined by Duns Scotus.", synonyms: "Primitive individuation, bare particularity." },
+  { level: 5, word: "Phenomenal character", pronunciation: "/fɪˈnɒm.ɪ.nəl ˈkær.ɪk.tər/", partOfSpeech: "Noun phrase", category: "Philosophy of Mind", definition: "The intrinsic, subjective qualitative aspect of conscious experience—what it is like to undergo a mental state.", etymology: "Greek phainomenon (appearance) + 'character'.", synonyms: "Qualia, subjective feel." },
+  { level: 5, word: "Forcing", pronunciation: "/ˈfɔːr.sɪŋ/", partOfSpeech: "Noun", category: "Mathematics", definition: "A technique in set theory used to prove the independence of propositions by constructing expanded models of sets.", etymology: "Mathematical term of art (1963) by Paul Cohen.", synonyms: "Model expansion, generic extension." },
+  { level: 5, word: "Defeasible", pronunciation: "/dɪˈfiː.zə.bəl/", partOfSpeech: "Adjective", category: "Logic/Law", definition: "Capable of being overturned by stronger countervailing evidence, especially in non-monotonic reasoning.", etymology: "Latin defeasibilis, via Anglo-Norman law.", synonyms: "Revisable, presumptive, non-conclusive." },
+  { level: 5, word: "Presupposition accommodation", pronunciation: "/ˌpriː.sʌp.ə.zɪˈʃɒn əˌkɒm.əˈdeɪ.ʃən/", partOfSpeech: "Noun phrase", category: "Linguistics", definition: "The pragmatic process where a listener implicitly accepts a speaker's unverified background assumption to maintain coherence.", etymology: "Coined by David Lewis (1979).", synonyms: "Context updating, implicit grounding." },
+  { level: 5, word: "Scalar implicature", pronunciation: "/ˈskeɪ.lər ɪmˈplɪk.ə.tʃər/", partOfSpeech: "Noun", category: "Linguistics", definition: "A pragmatic inference where using a weaker term ('some') implies the negation of a stronger alternative ('not all').", etymology: "From Gricean pragmatics (1975).", synonyms: "Quantity implicature, upper-bound inference." },
+  { level: 5, word: "Biopower", pronunciation: "/ˈbaɪ.oʊˌpaʊər/", partOfSpeech: "Noun", category: "Political Theory", definition: "Modern political power operating through the regulation and optimization of biological life processes at the population level.", etymology: "Greek bios (life) + 'power'; French biopouvoir (Foucault).", synonyms: "Governmentality of life, somatic regulation." },
+  { level: 5, word: "Epistemic injustice", pronunciation: "/ˌɛp.ɪˈstɛm.ɪk ɪnˈdʒʌs.tɪs/", partOfSpeech: "Noun", category: "Epistemology", definition: "A wrong done to someone in their capacity as a knower, via credibility deficit or interpretive exclusion.", etymology: "Coined by Miranda Fricker (2007).", synonyms: "Cognitive marginalization, testimonial injustice." },
+  { level: 5, word: "Knightian uncertainty", pronunciation: "/naɪˈtiː.ən ˌʌnˈsɜːr.tən.ti/", partOfSpeech: "Noun", category: "Economics", definition: "Radical uncertainty that cannot be quantified by objective probabilities because outcomes or likelihoods are fundamentally unknown.", etymology: "From economist Frank Knight (1921).", synonyms: "Unmeasurable uncertainty, ambiguity." },
+  { level: 5, word: "Mechanism design", pronunciation: "/ˈmɛk.ə.nɪz.əm dɪˈzaɪn/", partOfSpeech: "Noun", category: "Economics", definition: "A framework for designing institutional rules that incentivize agents to reveal private information and achieve social outcomes.", etymology: "Developed by Hurwicz, Maskin, Myerson.", synonyms: "Reverse game theory, incentive-compatible design." },
+  { level: 6, word: "Embodied cognition", pronunciation: "/ɪmˈbɒd.id ˌkɒɡ.nɪˈʃən/", partOfSpeech: "Noun phrase", category: "Cognitive Science", definition: "The framework asserting that cognitive processes are deeply shaped by the body's sensorimotor capacities and environment.", etymology: "Emerged in 1990s cognitive science.", synonyms: "Situated cognition, enactive mind." },
+  { level: 6, word: "Ontological commitment", pronunciation: "/ˌɒn.təˈlɒdʒ.ɪ.kəl kəˈmɪt.mənt/", partOfSpeech: "Noun phrase", category: "Philosophy", definition: "The entities a theory is logically required to assert as existing, based on its use of existential quantification.", etymology: "Coined by W.V.O. Quine (1948).", synonyms: "Existential entailment, metaphysical posits." },
+  { level: 6, word: "Evolvability", pronunciation: "/ɪˌvɒl.vəˈbɪl.ɪ.ti/", partOfSpeech: "Noun", category: "Biology", definition: "The capacity of a biological system to generate heritable, adaptive phenotypic variation for natural selection to act upon.", etymology: "Coined in evolutionary biology (late 1980s).", synonyms: "Adaptive potential, variational capacity." },
+  { level: 6, word: "Scaffolding", pronunciation: "/ˈskæf.əl.dɪŋ/", partOfSpeech: "Noun", category: "Psychology", definition: "Temporary external structures that support the development of a function until it becomes internalized or self-sustaining.", etymology: "From Vygotskian psychology.", synonyms: "Developmental support, transient affordance." },
+  { level: 6, word: "Genealogy", pronunciation: "/ˌdʒɛn.i.ˈæl.ə.dʒi/", partOfSpeech: "Noun", category: "Philosophy", definition: "A critical historical method tracing the contingent, often violent origins of concepts to undermine their claim to naturalness.", etymology: "Greek genealogia; repurposed by Foucault/Nietzsche.", synonyms: "Deconstructive history, origin critique." },
+  { level: 6, word: "Heteroglossia", pronunciation: "/ˌhɛt.ər.oʊˈɡlɒs.i.ə/", partOfSpeech: "Noun", category: "Literary Theory", definition: "The coexistence within a single text of multiple socio-ideological voices, dialects, or discursive registers.", etymology: "Russian raznorechie; theorized by Bakhtin.", synonyms: "Dialogism, multi-voicedness." },
+  { level: 6, word: "Apophatic theology", pronunciation: "/ˌæp.əˈfæt.ɪk θiˈɒl.ə.dʒi/", partOfSpeech: "Noun phrase", category: "Theology", definition: "Theological approach affirming God's unknowability, relying on negation rather than positive attributes.", etymology: "Greek apophasis (denial).", synonyms: "Negative theology, via negativa." },
+  { level: 6, word: "Kenotic Christology", pronunciation: "/kɪˈnɒt.ɪk krɪˈstɒl.ə.dʒi/", partOfSpeech: "Noun phrase", category: "Theology", definition: "Interpretation of the Incarnation where the divine Logos voluntarily empties itself of divine attributes to assume human limits.", etymology: "Philippians 2:7 (ekenosen heauton).", synonyms: "Self-emptying Christology." },
+  { level: 6, word: "Lex talionis", pronunciation: "/lɛks təˈlaɪ.oʊ.nɪs/", partOfSpeech: "Noun phrase", category: "Law", definition: "The principle of retributive justice mandating punishment that mirrors the harm inflicted ('an eye for an eye').", etymology: "Latin ('law of retaliation').", synonyms: "Retaliatory justice, proportional retribution." },
+  { level: 6, word: "Supererogation", pronunciation: "/ˌsuː.pər.ɪr.əˈɡeɪ.ʃən/", partOfSpeech: "Noun", category: "Ethics", definition: "The performance of actions that are morally praiseworthy but not morally required; going beyond the call of duty.", etymology: "Latin super (beyond) + erogare (to pay out).", synonyms: "Moral surplus, optional virtue." },
+  { level: 7, word: "Mereological", pronunciation: "/ˌmɛr.i.əˈlɒdʒ.ɪ.kəl/", partOfSpeech: "Adjective", category: "Metaphysics", definition: "Pertaining to the formal study of part-whole relations, composition, and identity under parthood.", etymology: "Greek meros (part) + -logy.", synonyms: "Part-whole theoretic, compositional." },
+  { level: 7, word: "Gunk", pronunciation: "/ɡʌŋk/", partOfSpeech: "Noun", category: "Metaphysics", definition: "A hypothetical substance in mereology that is infinitely divisible, with every part having further proper parts.", etymology: "Coined by David Lewis.", synonyms: "Atomless matter, infinitely divisible stuff." },
+  { level: 7, word: "Sequent calculus", pronunciation: "/ˈsiː.kwənt ˈkæl.kjʊ.ləs/", partOfSpeech: "Noun phrase", category: "Logic", definition: "A formal deductive system where proofs are structured as sequences from sets of premises to sets of conclusions.", etymology: "Latin sequi (to follow); introduced by Gentzen.", synonyms: "Gentzen-style proof system." },
+  { level: 7, word: "Cut elimination", pronunciation: "/kʌt ɪˈlɪm.ɪ.neɪ.ʃən/", partOfSpeech: "Noun phrase", category: "Logic", definition: "A metatheorem stating that proofs using intermediate lemmas (cuts) can be transformed into direct proofs without them.", etymology: "Gentzen's Hauptsatz (1934).", synonyms: "Elimination of lemmas, proof normalization." },
+  { level: 7, word: "Phase", pronunciation: "/feɪz/", partOfSpeech: "Noun", category: "Linguistics", definition: "In minimalist syntax, a domain whose internal structure becomes inaccessible to further operations once its head is merged.", etymology: "Greek phasis (stage); repurposed by Chomsky.", synonyms: "Syntactic cycle, derivational boundary." },
+  { level: 7, word: "EPP feature", pronunciation: "/ˌiː.piːˈpiː ˈfiː.tʃər/", partOfSpeech: "Noun phrase", category: "Linguistics", definition: "The Extended Projection Principle: a requirement that certain functional heads must be associated with an overt subject.", etymology: "Coined by Chomsky (1982).", synonyms: "Subject requirement, expletive trigger." },
+  { level: 7, word: "Path dependence", pronunciation: "/pæθ dɪˈpɛn.dəns/", partOfSpeech: "Noun", category: "Economics", definition: "The phenomenon where past decisions constrain future options, often leading to suboptimal but entrenched outcomes.", etymology: "Economics/historical institutionalism (1980s).", synonyms: "Historical lock-in, institutional inertia." },
+  { level: 7, word: "Polycentricity", pronunciation: "/ˌpɒl.i.sɛnˈtrɪs.ɪ.ti/", partOfSpeech: "Noun", category: "Political Science", definition: "A governance structure with multiple, overlapping centers of decision-making authority operating autonomously yet interactively.", etymology: "Greek poly- (many) + kentron (center); coined by V. Ostrom.", synonyms: "Multi-level governance, nested authority." },
+  { level: 7, word: "Frame problem", pronunciation: "/freɪm ˈprɒb.ləm/", partOfSpeech: "Noun phrase", category: "AI", definition: "The AI challenge of determining which facts remain unchanged after an action without explicitly listing all invariants.", etymology: "Coined by McCarthy & Hayes (1969).", synonyms: "Relevance problem, inertia problem." },
+  { level: 7, word: "Predictive processing", pronunciation: "/prɪˈdɪk.tɪv ˈprɒs.ɛs.ɪŋ/", partOfSpeech: "Noun phrase", category: "Neuroscience", definition: "Theory that perception and cognition arise from the brain generating and updating hierarchical predictive models to minimize error.", etymology: "Computational neuroscience (Friston, Clark).", synonyms: "Bayesian brain, active inference." },
+  { level: 8, word: "Niche construction", pronunciation: "/niːʃ kənˈstrʌk.ʃən/", partOfSpeech: "Noun phrase", category: "Biology", definition: "The process by which organisms modify their environments, altering selection pressures and driving evolutionary feedback.", etymology: "Coined by Odling-Smee et al. (1990s).", synonyms: "Ecosystem engineering, eco-evolutionary feedback." },
+  { level: 8, word: "Epigenetic inheritance", pronunciation: "/ˌɛp.ɪ.dʒəˈnɛt.ɪk ɪnˈhɛr.ɪ.təns/", partOfSpeech: "Noun phrase", category: "Biology", definition: "Transmission of phenotypic variation across generations via molecular mechanisms regulating gene expression, not DNA sequence.", etymology: "'Epi-' (above) + 'genetics'.", synonyms: "Non-genetic heritability, transgenerational epigenesis." },
+  { level: 8, word: "Incommensurability", pronunciation: "/ˌɪn.kəˌmɛn.ʃər.əˈbɪl.ɪ.ti/", partOfSpeech: "Noun", category: "Philosophy of Science", definition: "The thesis that scientific paradigms may be so conceptually divergent they lack a common measure for direct translation.", etymology: "Latin in- (not) + commensurabilis.", synonyms: "Conceptual untranslatability, paradigm isolation." },
+  { level: 8, word: "Underdetermination", pronunciation: "/ˌʌn.dər.dɪˌtɜːr.mɪˈneɪ.ʃən/", partOfSpeech: "Noun", category: "Philosophy of Science", definition: "The problem that empirical evidence alone is insufficient to uniquely determine which scientific theory is correct.", etymology: "Quine-Duhem thesis.", synonyms: "Empirical equivalence, evidential insufficiency." },
+  { level: 8, word: "Perichoresis", pronunciation: "/ˌpɛr.ɪ.kɒˈriː.sɪs/", partOfSpeech: "Noun", category: "Theology", definition: "In Trinitarian theology, the mutual indwelling and interpenetration of the three divine Persons as a dynamic unity.", etymology: "Greek peri- (around) + chōreō (to make room).", synonyms: "Circumincession, Trinitarian coinherence." },
+  { level: 8, word: "Analogia entis", pronunciation: "/əˌnæl.əˈdʒiː.ə ˈɛn.tɪs/", partOfSpeech: "Noun phrase", category: "Theology", definition: "The doctrine that human language about God is analogical, based on a proportionate likeness between creature and Creator.", etymology: "Latin ('analogy of being').", synonyms: "Analogy of proportionality, ontological analogy." },
+  { level: 8, word: "Reflexive law", pronunciation: "/rɪˈflɛk.sɪv lɔː/", partOfSpeech: "Noun phrase", category: "Law", definition: "Regulation where the state sets procedural goals but delegates substantive rule design to self-regulating subsystems.", etymology: "Developed by Gunther Teubner (1980s).", synonyms: "Procedural regulation, meta-regulation." },
+  { level: 8, word: "Capabilities approach", pronunciation: "/ˌkeɪ.pəˈbɪl.ɪ.tiːz əˈproʊtʃ/", partOfSpeech: "Noun phrase", category: "Economics/Philosophy", definition: "Framework evaluating well-being based on individuals' real opportunities to achieve valuable functionings, not just resources.", etymology: "Amartya Sen (1985).", synonyms: "Freedom-based welfare, human development metric." },
+  { level: 8, word: "Functor", pronunciation: "/ˈfʌŋk.tər/", partOfSpeech: "Noun", category: "Mathematics", definition: "A mapping between categories that assigns objects and morphisms in a source category to a target, preserving structure.", etymology: "Latin functus; coined by Samuel Eilenberg.", synonyms: "Structure-preserving map, categorical homomorphism." },
+  { level: 8, word: "Natural transformation", pronunciation: "/ˈnætʃ.ər.əl ˌtræns.fɔːˈmeɪ.ʃən/", partOfSpeech: "Noun phrase", category: "Mathematics", definition: "A morphism between functors that consistently relates their actions, expressing deep equivalence between constructions.", etymology: "Coined by Eilenberg and Mac Lane (1945).", synonyms: "Functorial homotopy, coherent family of maps." },
+  { level: 9, word: "Perdurantism", pronunciation: "/pərˈdjʊr.ən.tɪz.əm/", partOfSpeech: "Noun", category: "Metaphysics", definition: "The theory that objects persist across time by having distinct temporal parts at every moment they exist.", etymology: "Latin perdurare (to endure).", synonyms: "Four-dimensionalism, worm theory." },
+  { level: 9, word: "Ontic Structural Realism (OSR)", pronunciation: "/ˈɒn.tɪk ˈstrʌk.tʃər.əl ˈriː.ə.lɪz.əm/", partOfSpeech: "Noun phrase", category: "Philosophy of Science", definition: "The position that reality consists exclusively of relational structures, with 'objects' merely being nodes within them.", etymology: "French/Ladyman (late 1990s).", synonyms: "Eliminative structuralism, relational ontology." },
+  { level: 9, word: "Autosegmental", pronunciation: "/ˌɔː.toʊ.sɛɡˈmɛn.təl/", partOfSpeech: "Adjective", category: "Linguistics", definition: "A nonlinear phonological model where features (tone, nasality) are on independent tiers linked to skeletal segments.", etymology: "Greek auto- + segment; coined by Goldsmith.", synonyms: "Nonlinear phonological, multi-tiered." },
+  { level: 9, word: "Exaptation", pronunciation: "/ˌɛk.sæpˈteɪ.ʃən/", partOfSpeech: "Noun", category: "Biology", definition: "The process where a trait evolved for one function is co-opted for a completely different, novel utility.", etymology: "Latin ex- + aptare; coined by Gould & Vrba.", synonyms: "Co-option, functional shift." },
+  { level: 9, word: "Paraconsistent", pronunciation: "/ˌpær.ə.kənˈsɪs.tənt/", partOfSpeech: "Adjective", category: "Logic", definition: "Describing logical systems that reject the principle of explosion, allowing reasoning about contradictions without triviality.", etymology: "Greek para- + consistent; coined by Miró Quesada.", synonyms: "Contradiction-tolerant, non-explosive." },
+  { level: 9, word: "Turing degree", pronunciation: "/ˈtjʊr.ɪŋ dɪˈɡriː/", partOfSpeech: "Noun phrase", category: "Computer Science", definition: "An equivalence class categorizing sets by their level of algorithmic unsolvability relative to an oracle machine.", etymology: "Named after Alan Turing; formalized by Post/Kleene.", synonyms: "Degree of unsolvability, oracle equivalence." },
+  { level: 9, word: "Strategyproofness", pronunciation: "/ˈstræt.ɪ.dʒiːˌpruːf.nəs/", partOfSpeech: "Noun", category: "Economics", definition: "A property where truthfully revealing preferences is a dominant strategy, guaranteeing no benefit from lying.", etymology: "Game theory/mechanism design.", synonyms: "Incentive compatibility, manipulation-proofness." },
+  { level: 9, word: "Revelation Principle", pronunciation: "/ˌrɛv.əˈleɪ.ʃən ˈprɪn.sɪ.pəl/", partOfSpeech: "Noun phrase", category: "Economics", definition: "Metatheorem stating any complex mechanism's outcome can be achieved by a direct, strategyproof truth-telling mechanism.", etymology: "Formalized by Myerson et al. (1970s).", synonyms: "Truth-telling equivalence, direct mechanism theorem." },
+  { level: 9, word: "Synapomorphy", pronunciation: "/ˌsɪn.əˈpɒm.ər.fi/", partOfSpeech: "Noun", category: "Biology", definition: "A derived trait shared by taxa and inferred to have originated in their most recent common ancestor.", etymology: "Greek syn- + apo- + morphē.", synonyms: "Shared derived character, clade-defining trait." },
+  { level: 9, word: "Eigenbehavior", pronunciation: "/ˈaɪ.ɡən.bɪˈheɪ.vjər/", partOfSpeech: "Noun", category: "Cybernetics", definition: "Stable, self-organizing patterns of behavior a system generates intrinsically, invariant to initial conditions.", etymology: "German eigen (own) + behavior; coined by von Foerster.", synonyms: "Systemic invariance, attractor state." },
+  { level: 10, word: "Governmentality", pronunciation: "/ˌɡʌv.ərn.mɛnˈtæl.ɪ.ti/", partOfSpeech: "Noun", category: "Political Theory", definition: "The organized practices and rationalities through which modern states govern the conduct and subjectivities of populations.", etymology: "Foucault (1978); gouvernement + mentalité.", synonyms: "Conduct of conduct, biopolitical rationality." },
+  { level: 10, word: "Interpellation", pronunciation: "/ɪnˌtɜːr.pəˈleɪ.ʃən/", partOfSpeech: "Noun", category: "Political Theory", definition: "The mechanism by which ideology constitutes the individual as a subject by 'hailing' them into a social role.", etymology: "Latin interpellare; theorized by Althusser.", synonyms: "Ideological hailing, subjectivation." },
+  { level: 10, word: "Deterritorialization", pronunciation: "/diːˌtɛr.ɪ.tɔːr.i.əl.aɪˈzeɪ.ʃən/", partOfSpeech: "Noun", category: "Philosophy", definition: "The process by which social or economic flows are uprooted from fixed spatial/cultural contexts, often to be recaptured.", etymology: "Deleuze & Guattari (1972).", synonyms: "Decoding, nomadic flow." },
+  { level: 10, word: "Sheaf", pronunciation: "/ʃiːf/", partOfSpeech: "Noun", category: "Mathematics", definition: "A tool tracking locally defined data on open sets of a space, providing a framework for gluing local data to understand global structure.", etymology: "French faisceau; introduced by Leray/Grothendieck.", synonyms: "Sheaf of sections, local-to-global functor." },
+  { level: 10, word: "Fibration", pronunciation: "/faɪˈbreɪ.ʃən/", partOfSpeech: "Noun", category: "Mathematics", definition: "A continuous mapping satisfying the homotopy lifting property, allowing deformations in the base space to be lifted to the total space.", etymology: "Latin fibra; formalized by Serre.", synonyms: "Serre fibration, homotopy lifting map." },
+  { level: 10, word: "Thrownness (Geworfenheit)", pronunciation: "/ˈθroʊn.nəs/", partOfSpeech: "Noun", category: "Philosophy", definition: "The inescapable condition of finding oneself arbitrarily projected into a pre-existing world that determines one's baseline possibilities.", etymology: "Heidegger (1927); German Geworfenheit.", synonyms: "Facticity, existential projection." },
+  { level: 10, word: "Hauntology", pronunciation: "/ˈhɔːn.tɒl.ə.dʒi/", partOfSpeech: "Noun", category: "Philosophy", definition: "The framework positing that the present is constitutively haunted by the ghosts of the past and spectral traces of the future.", etymology: "Derrida (1993); pun on hantologie/ontologie.", synonyms: "Spectral temporality, ghostly ontology." },
+  { level: 10, word: "Enowning (Ereignis)", pronunciation: "/ɪˈnoʊ.nɪŋ/", partOfSpeech: "Noun", category: "Philosophy", definition: "The foundational 'event of appropriation' where Being and human being are mutually granted, preceding the subject-object divide.", etymology: "Heidegger; German Ereignis.", synonyms: "Event of appropriation, primordial happening." },
+  { level: 10, word: "Thanatopolitics", pronunciation: "/ˌθæn.ə.toʊˈpɒl.ɪ.tɪks/", partOfSpeech: "Noun", category: "Political Theory", definition: "The analysis of how biopolitical power inherently flips into the administration and justification of death and exclusion.", etymology: "Greek thanatos + politics; Esposito/Agamben.", synonyms: "Politics of death, necropolitics." },
+  { level: 10, word: "Mereotopology", pronunciation: "/ˌmɛr.i.oʊ.tɒˈpɒl.ə.dʒi/", partOfSpeech: "Noun", category: "Mathematics/Logic", definition: "A theory integrating mereology (part-whole) and topology (boundaries/connectivity) to enable machines to reason about spatial regions.", etymology: "Mereology + topology.", synonyms: "Spatial ontology, qualitative spatial reasoning." },
+];
+
+// ═══════════════════════════════════════════════════════
+//  CONFIG — level labels and colours
+// ═══════════════════════════════════════════════════════
+const COLORS = {1:"#6B9E78",2:"#5B8FA8",3:"#A67C52",4:"#7B6FA0",5:"#C97B4B",6:"#3D7A6A",7:"#7A3D5C",8:"#4D6FA8",9:"#8A4D3D",10:"#2E2E2E"};
+const LABELS = {1:"Foundational",2:"Developing",3:"Expanding",4:"Intermediate",5:"Proficient",6:"Advanced",7:"Scholarly",8:"Erudite",9:"Arcane",10:"Lexical Mastery"};
+
+// ═══════════════════════════════════════════════════════
+//  APP STATE
+// ═══════════════════════════════════════════════════════
+let S = {
+  level:"All", mode:"browse",
+  cards:[], idx:0, flipped:false, etymOpen:false,
+  qPhase:"q", qOpts:[], qAns:null,
+  score:{c:0,t:0}, streak:0, best:0, done:false
+};
+
+// ═══════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════
+const $  = id => document.getElementById(id);
+const sh = (id, v) => $(id).classList.toggle("hidden", !v);
+function shuffle(a){ return [...a].sort(()=>Math.random()-.5) }
+function pool(){ return S.level==="All" ? WORDS : WORDS.filter(w=>w.level===+S.level) }
+function col(){ return S.level==="All" ? "#2E2E2E" : (COLORS[+S.level]||"#2E2E2E") }
+function cardCol(w){ return COLORS[w.level]||"#999" }
+
+// ═══════════════════════════════════════════════════════
+//  BUILD HOME
+// ═══════════════════════════════════════════════════════
+function buildHome(){
+  $("hdr-count").textContent = WORDS.length + " Words · 10 Levels · Etymology";
+  const list = $("lvl-list");
+  list.innerHTML = "";
+  const levels = [...new Set(WORDS.map(w=>w.level))].sort((a,b)=>a-b);
+  // Show all 10 level slots; grey out empty ones
+  for(let lvl=1;lvl<=10;lvl++){
+    const c   = COLORS[lvl];
+    const cnt = WORDS.filter(w=>w.level===lvl).length;
+    const empty = cnt===0;
+    const card = document.createElement("div");
+    card.className = "lvl-card";
+    card.style.borderLeft = `4px solid ${empty?"#DDD":c}`;
+    card.innerHTML = `
+      <div class="lvl-top">
+        <div>
+          <div class="lvl-eye" style="color:${empty?"#CCC":c}">Level ${lvl}</div>
+          <div class="lvl-name" style="color:${empty?"#CCC":"inherit"}">${LABELS[lvl]}</div>
+        </div>
+        <span class="lvl-cnt">${cnt} word${cnt!==1?"s":""}</span>
+      </div>
+      <div class="row">
+        <button class="btn-fl" style="border-color:${empty?"#DDD":c+"33"};color:${empty?"#CCC":c};background:${empty?"transparent":c+"11"}"
+          ${empty?"disabled":""} onclick="start(${lvl},'browse')">📖 Flashcards</button>
+        <button class="btn-qz" style="background:${empty?"#DDD":c};${empty?"cursor:not-allowed":""}"
+          ${empty?"disabled":""} onclick="start(${lvl},'quiz')">⚡ Quiz</button>
+      </div>`;
+    list.appendChild(card);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  SESSION CONTROL
+// ═══════════════════════════════════════════════════════
+function start(lvl, mode){
+  if(lvl!=="All" && WORDS.filter(w=>w.level===+lvl).length===0) return;
+  S.level=lvl; S.mode=mode; S.best=0;
+  reset();
+  show("learn");
+}
+
+function reset(){
+  S.cards=shuffle(pool());
+  S.idx=0; S.flipped=false; S.etymOpen=false;
+  S.qPhase="q"; S.qOpts=[]; S.qAns=null;
+  S.score={c:0,t:0}; S.streak=0; S.done=false;
+  render();
+}
+
+function switchMode(m){
+  if(S.mode===m) return;
+  S.mode=m; reset();
+}
+
+function goHome(){ show("home"); buildHome(); }
+
+// ═══════════════════════════════════════════════════════
+//  SCREEN SWITCH
+// ═══════════════════════════════════════════════════════
+function show(name){
+  sh("s-home",  name==="home");
+  sh("s-learn", name==="learn");
+  if(name==="learn") render();
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════
+function render(){
+  // header
+  $("l-title").textContent = S.level==="All"
+    ? `All Words` : `Level ${S.level} — ${LABELS[+S.level]}`;
+  $("st-streak").textContent = S.streak;
+  $("st-best").textContent   = S.best;
+
+  // mode buttons
+  $("mb-browse").classList.toggle("on", S.mode==="browse");
+  $("mb-quiz").classList.toggle("on",   S.mode==="quiz");
+
+  // panels
+  sh("score-screen", S.done);
+  sh("prog",         !S.done);
+  sh("fc-area",  !S.done && S.mode==="browse");
+  sh("qz-area",  !S.done && S.mode==="quiz");
+
+  if(S.done){ renderScore(); return; }
+
+  // progress
+  const n = S.cards.length, i = S.idx+1;
+  $("prog-lbl").textContent  = `${i} / ${n}`;
+  $("prog-fill").style.width = (i/n*100)+"%";
+  $("prog-fill").style.background = col();
+  const ps = $("prog-score");
+  if(S.mode==="quiz"){
+    ps.classList.remove("hidden");
+    ps.textContent  = `${S.score.c}/${S.score.t} correct`;
+    ps.style.color  = col();
+  } else {
+    ps.classList.add("hidden");
+  }
+
+  if(S.mode==="browse") renderFC();
+  else                  renderQZ();
+}
+
+// ─── FLASHCARD ───────────────────────────────────────
+function renderFC(){
+  const w   = S.cards[S.idx];
+  if(!w) return;
+  const c   = cardCol(w);
+
+  // colour bars + badges
+  ["fc-front-bar","fc-back-bar"].forEach(id=>$(id).style.background=c);
+  ["fc-badge","fc-badge2"].forEach(id=>{
+    $(id).textContent = `Lv ${w.level}`;
+    $(id).style.background = c+"22";
+    $(id).style.color = c;
+  });
+
+  // front
+  $("fc-word").textContent = w.word;
+  $("fc-pron").textContent = w.pronunciation;
+  $("fc-pos").textContent  = w.partOfSpeech;
+
+  // back
+  $("fc-bword").textContent = w.word;
+  $("fc-def").textContent   = w.definition;
+  $("fc-ex").textContent    = `"${w.synonyms}"`;
+  $("fc-ex").style.borderLeftColor = c;
+
+  // flip
+  $("card-inner").classList.toggle("flipped", S.flipped);
+
+  // etymology
+  sh("etym-wrap", S.flipped);
+  if(S.flipped){
+    $("etym-btn").textContent = S.etymOpen ? "▲ Hide Etymology" : "🌱 Show Etymology & Roots";
+    $("etym-btn").style.borderColor = c+"55";
+    $("etym-btn").style.color       = c;
+    $("etym-btn").style.background  = c+"0D";
+    $("etym-eye").style.color       = c;
+    $("etym-txt").textContent       = w.etymology;
+    sh("etym-panel", S.etymOpen);
+    if(S.etymOpen){
+      $("etym-panel").style.background  = c+"0D";
+      $("etym-panel").style.borderColor = c+"44";
+    }
+  }
+
+  // nav
+  $("btn-prev").disabled   = S.idx===0;
+  $("btn-next").textContent = S.idx+1<S.cards.length ? "Next →" : "Finish";
+}
+
+function flip(){
+  if(S.mode!=="browse") return;
+  S.flipped = !S.flipped;
+  if(!S.flipped) S.etymOpen=false;
+  render();
+}
+function toggleEtym(){ S.etymOpen=!S.etymOpen; render(); }
+function prev(){ if(S.idx>0){S.idx--;S.flipped=false;S.etymOpen=false;render();} }
+function next(){
+  if(S.idx+1>=S.cards.length){ S.done=true; render(); }
+  else{ S.idx++;S.flipped=false;S.etymOpen=false;S.qPhase="q";S.qOpts=[];S.qAns=null;render(); }
+}
+
+// ─── QUIZ ────────────────────────────────────────────
+function renderQZ(){
+  const w = S.cards[S.idx];
+  if(!w) return;
+  const c = cardCol(w);
+
+  $("qprompt-bar").style.background = c;
+  $("q-def").textContent = w.definition;
+
+  // generate options once per card
+  if(S.qPhase==="q" && S.qOpts.length===0){
+    const p  = pool();
+    const others = shuffle(p.filter(x=>x.word!==w.word)).slice(0,3);
+    S.qOpts = shuffle([w,...others]);
+  }
+
+  // render options
+  const container = $("qopts");
+  container.innerHTML = "";
+  const letters = ["A","B","C","D"];
+  S.qOpts.forEach((opt,i)=>{
+    const btn = document.createElement("button");
+    btn.className = "qopt";
+    if(S.qPhase==="result"){
+      btn.classList.add("answered");
+      if(opt.word===w.word)               btn.classList.add("correct");
+      else if(S.qAns&&opt.word===S.qAns.word) btn.classList.add("wrong");
+    }
+    btn.innerHTML=`<span class="qletter">${letters[i]}</span>${opt.word}`;
+    btn.addEventListener("click",()=>answer(opt));
+    container.appendChild(btn);
+  });
+
+  // result panel
+  sh("qresult", S.qPhase==="result");
+  if(S.qPhase==="result"){
+    const ok = S.qAns && S.qAns.word===w.word;
+    $("qfb").className    = "qfb "+(ok?"correct":"wrong");
+    $("qfb-lbl").textContent = ok ? "✓ Correct!" : `✗ The answer was "${w.word}"`;
+    $("qfb-ex").textContent  = `"${w.synonyms}"`;
+    $("qetym").style.background  = c+"0D";
+    $("qetym").style.borderColor = c+"44";
+    $("qetym-lbl").style.color   = c;
+    $("qetym-txt").textContent   = w.etymology;
+    $("btn-nw").textContent = S.idx+1<S.cards.length ? "Next Word →" : "See Results";
+  }
+}
+
+function answer(opt){
+  if(S.qPhase==="result") return;
+  S.qAns   = opt;
+  S.qPhase = "result";
+  const ok = opt.word===S.cards[S.idx].word;
+  S.streak = ok ? S.streak+1 : 0;
+  S.best   = Math.max(S.best, S.streak);
+  S.score.t++;
+  if(ok) S.score.c++;
+  render();
+}
+
+// ─── SCORE ───────────────────────────────────────────
+function renderScore(){
+  const {c,t} = S.score;
+  const ratio  = t>0 ? c/t : 0;
+  const browse = S.mode==="browse";
+  $("sc-emoji").textContent = browse ? "✨" : (ratio>=.8 ? "🏆" : "📚");
+  $("sc-num").textContent   = browse ? "All Done!" : `${c} / ${t}`;
+  $("sc-msg").textContent   = browse
+    ? `You reviewed ${S.cards.length} words.`
+    : (ratio>=.8 ? "Excellent — your lexicon is growing." : "Keep reviewing and the patterns will stick.");
+  const sl = $("sc-streak");
+  if(!browse && S.best>1){
+    sl.classList.remove("hidden");
+    sl.textContent  = `Best streak: ${S.best} in a row 🔥`;
+    sl.style.color  = col();
+  } else { sl.classList.add("hidden"); }
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+buildHome();
+</script>
+</body>
+</html>
